@@ -6,8 +6,10 @@ A database-design exercise that translates a company database requirements brief
 
 - `docs/requirements.md` — readable transcription of the original requirements.
 - `docs/requirements-source.webp` — supplied requirements snapshot.
-- `images/ERD.png` — supplied ERD diagram.
-- `images/relational-schema.png` — relational schema derived from the ERD.
+- `Images/ERD.png` — ERD diagram.
+- `Images/relational-schema.png` — relational schema derived from the ERD.
+- `Creating the DB/SQLQuery1.sql` — SQL Server script that creates the tables and adds the foreign key constraints.
+- `Creating the DB/Schema.png` — database diagram generated from the created tables.
 
 ## ERD overview
 
@@ -79,6 +81,27 @@ DEPENDENT(
 6. **DEPARTMENT — DEPARTMENT_LOCATION:** the multivalued department location attribute becomes a separate relation with a composite primary key.
 7. **EMPLOYEE supervision (recursive 1:N):** `SupervisorSSN` is a self-referencing foreign key in `EMPLOYEE`.
 
+## SQL implementation
+
+The relational schema was implemented in SQL Server (T-SQL) in `Creating the DB/SQLQuery1.sql`.
+
+The script runs in two steps:
+
+1. **Create the tables** with their primary keys: `Employee`, `Department`, `locations`, `Project`, `Work`, and `Dependents`.
+2. **Add the foreign keys with `ALTER TABLE`** after all tables exist. `Employee` and `Department` reference each other (works for / manages), and `Employee` references itself (supervision), so the constraints cannot be declared inline at creation time.
+
+Table and column names in the script differ slightly from the schema above:
+
+| Relational schema | SQL script |
+|---|---|
+| `DEPARTMENT_LOCATION` | `locations` |
+| `WORKS_ON` | `Work` (`Hours` → `nohours`) |
+| `DEPENDENT` | `Dependents` |
+| `DNUM` / `PNumber` | `DID` / `PID` |
+| `ManagerSSN` / `ManagerHireDate` | `DepartmentManager` / `hiredate` |
+
+The generated diagram is available in `Creating the DB/Schema.png`.
+
 ## Participation and constraints
 
 | Relationship | Cardinality | Participation represented by the brief/ERD |
@@ -96,11 +119,13 @@ DEPENDENT(
 - The brief says every employee has a supervisor. A self-referencing `SupervisorSSN NOT NULL` follows that literal requirement, but a real company database commonly needs an exception for the top-level employee. The ERD/brief does not describe that exception.
 - The ERD places `Hire Date` on the `Manage` relationship. It is named `ManagerHireDate` in the relational schema to make its meaning explicit.
 - The brief does not state whether a department manager must also be an employee of that same department. If required, this needs an additional database constraint or trigger.
-- SQL data types and a specific DBMS are intentionally not prescribed.
+- The SQL script is a first implementation of the schema. It does not yet include `NOT NULL` / `UNIQUE` on the department manager, `ON DELETE CASCADE` on `Dependents.ssn`, or the `Gender` and `BirthDate` columns of the dependent. These are listed in the relational schema and can be added as a next step.
+- The script targets SQL Server. The relational schema itself does not prescribe a DBMS or data types.
 
 ## Tools
 
-The ERD was created using [Canva's ER Diagram maker](https://www.canva.com/graphs/er-diagrams/).
+- ERD: [Canva's ER Diagram maker](https://www.canva.com/graphs/er-diagrams/).
+- Database: SQL Server.
 
 ## Author
 
